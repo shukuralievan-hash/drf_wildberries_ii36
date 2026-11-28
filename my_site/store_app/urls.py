@@ -2,8 +2,9 @@ from os import name
 
 from rest_framework import routers
 from django.urls import path, include
-from .views import (UserProfileViewSet, CategoryListAPIView,CategoryDetailAPIView, SubCategoryListAPIView,SubCategoryDetailAPIView,
-                    ProductImageViewSet, ProductListAPIView, ProductDetailAPIView, ReviewViewSet)
+from .views import (UserProfileViewSet, CategoryListAPIView,CategoryDetailAPIView, SubCategoryListAPIView,
+                    SubCategoryDetailAPIView,ProductImageViewSet, ProductListAPIView, ProductDetailAPIView,
+                    ReviewViewSet, RegisterView, LoginView, LogoutView)
 
 router = routers.DefaultRouter()
 
@@ -17,6 +18,11 @@ router.register('review', ReviewViewSet)
 
 urlpatterns = [
     path('', include(router.urls)),
+
+    path('register/', RegisterView.as_view(), name='user_register'),
+    path('login/', LoginView.as_view(), name='user_login'),
+    path('logout/', LogoutView.as_view(), name='user_logout'),
+
     path('products/', ProductListAPIView.as_view(), name='product_list'),
     path('products/<int:pk>/', ProductDetailAPIView.as_view(), name='product_detail'),
     path('category/', CategoryListAPIView.as_view(), name='category_list'),
