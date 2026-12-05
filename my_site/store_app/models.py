@@ -19,7 +19,7 @@ class UserProfile(AbstractUser):
     date_register = models.DateField(auto_now_add=True)
 
     def __str__(self):
-        return f'{self.first_name} - {self.last_name}'
+        return f'{self.first_name} - {self.last_name} - {self.username}'
 
 class Category(models.Model):
     category_name = models.CharField(max_length=32, unique=True)
@@ -84,11 +84,23 @@ class Review(models.Model):
 class Cart(models.Model):
     user = models.OneToOneField(UserProfile, on_delete=models.CASCADE)
 
+    def __str__(self):
+        return f'{self.user}'
+
+    def get_total_price(self):
+        return sum([i.get_total_price() for i in self.items .all()])
+
 
 class CartItem(models.Model):
-    cart = models.ForeignKey(Cart, on_delete=models.CASCADE)
+    cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='items')
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     quantity = models.PositiveSmallIntegerField(default=1)
+
+    def __str__(self):
+        return f'{self.product}, {self.quantity}'
+
+    def get_total_price(self):
+        return self.quantity * self.product.price
 
 
 

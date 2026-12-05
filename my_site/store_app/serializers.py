@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import UserProfile, Category, SubCategory, ProductImage, Product, Review
+from .models import UserProfile, Category, SubCategory, ProductImage, Product, Review,CartItem, Cart
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
 
@@ -146,6 +146,25 @@ class ReviewSerializer(serializers.ModelSerializer):
         fields = ['id', 'user', 'product', 'comment', 'rating', 'created_date']
 
 
+class CartItemSerializer(serializers.ModelSerializer):
+    product = ProductListSerializer( read_only=True )
+    product_id = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all(),
+                                                    write_only=True, source='product')
+    total_price = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CartItem
+        fields = ['id', 'product', 'product_id', 'quantity', 'total_price']
+
+    def get_total_price(self, obj):
+        return obj.get_total_price()
+
+
+class CartSerializer(serializers.ModelSerializer):
+    items = CartItemSerializer(many=True, read_only=True)
+    class Meta:
+        model = Cart
+        fields = ['id', 'user', 'items']
 
 
 

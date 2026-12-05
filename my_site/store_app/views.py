@@ -1,8 +1,8 @@
 from rest_framework import viewsets, generics, status
-from .models import UserProfile, Category, SubCategory, ProductImage, Product, Review
+from .models import UserProfile, Category, SubCategory, ProductImage, Product, Review,Cart, CartItem
 from .serializers import (UserProfileSerializer,CategoryListSerializer,CategoryDetailSerializer,SubCategoryListSerializer,
                           SubCategoryDetailSerializer,ProductImageSerializer, ProductListSerializer, ProductDetailSerializer,
-                          ReviewSerializer, UserRegisterSerializer, LoginSerializer)
+                          ReviewSerializer, UserRegisterSerializer, LoginSerializer, CartSerializer, CartItemSerializer,)
 from django_filters.rest_framework import DjangoFilterBackend
 from .filters import ProductFilter
 from rest_framework.filters import SearchFilter, OrderingFilter
@@ -96,3 +96,43 @@ class ProductDetailAPIView(generics.RetrieveAPIView):
 class ReviewViewSet(viewsets.ModelViewSet):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
+
+class CartViewSet(generics.RetrieveAPIView):
+    serializer_class = CartSerializer
+
+    def get_queryset(self):
+        return Cart.objects.filter(user=self.request.user)
+
+    def retrieve(self, request,*args, **kwargs):
+        cart, created = Cart.objects.get_or_create(user=self.request.user)
+        serializer = self.get_serializer(cart)
+        return Response(serializer.data)
+
+class CartItemViewSet(viewsets.ModelViewSet):
+    queryset = CartItem.objects.all()
+    serializer_class = CartItemSerializer
+
+    def get_queryset(self):
+        return CartItem.objects.filter(cart__user = self.request.user)
+
+    def perform_create(self, serializer):
+        cart, created = Cart.objects.get_or_create(user=self.request.user)
+        serializer.save(cart=cart)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
